@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Faculty Dashboard</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <style>
+        /* CSS for priority highlighting (You can move this to style.css later) */
+        .high-priority { color: rgb(236, 12, 12); font-weight: bold; }
+        .medium-priority { color: rgb(235, 156, 9);font-weight: bold; }
+        .low-priority { color: rgb(53, 209, 53); font-weight: bold;}
+        .task-description { font-style: italic; background-color: #f9f9f9; padding: 5px; }
+    </style>
+</head>
+<body class="faculty-bg">
+    <div class="container">
+        <h1>Faculty Dashboard</h1>
+        <p style="font-weight: bold;">Welcome, {{ username }}! <a href="{{ url_for('logout') }}">Logout</a></p>
+
+        <h2>Your Assigned Tasks</h2>
+        {% if tasks %}
+            <table>
+                <thead>
+                    <tr>
+                        <th>Title</th>
+                        <th>Assigned By</th>
+                        <th>
+                            <a href="{{ url_for('faculty_dashboard', 
+                                sort='assigned_date', 
+                                order='ASC' if current_sort != 'assigned_date' or current_order == 'DESC' else 'DESC') }}">
+                                Assigned Date
+                                {% if current_sort == 'assigned_date' %}
+                                    {% if current_order == 'ASC' %}▲{% else %}▼{% endif %}
+                                {% endif %}
+                            </a>
+                        </th>
+                        <th>
+                            <a href="{{ url_for('faculty_dashboard', 
+                                sort='due_date', 
+                                order='ASC' if current_sort != 'due_date' or current_order == 'DESC' else 'DESC') }}">
+                                Due Date
+                                {% if current_sort == 'due_date' %}
+                                    {% if current_order == 'ASC' %}{% else %}{% endif %}
+                                {% endif %}
+                            </a>
+                        </th>
+                        <th>
+                            <a href="{{ url_for('faculty_dashboard', 
+                                sort='priority', 
+                                order='ASC' if current_sort != 'priority' or current_order == 'DESC' else 'DESC') }}">
+                                Priority
+                                {% if current_sort == 'priority' %}
+                                    {% if current_order == 'ASC' %}▲{% else %}▼{% endif %}
+                                {% endif %}
+                            </a>
+                        </th>
+                        <th>
+                            <a href="{{ url_for('faculty_dashboard', 
+                                sort='status', 
+                                order='ASC' if current_sort != 'status' or current_order == 'DESC' else 'DESC') }}">
+                                Current Status
+                                {% if current_sort == 'status' %}
+                                    {% if current_order == 'ASC' %}▲{% else %}▼{% endif %}
+                                {% endif %}
+                            </a>
+                        </th>
+                        <th>Update Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for task in tasks %}
+                    <tr>
+                        <td>{{ task.title }}</td>
+                        <td>{{ task.assigned_by_name }}</td>
+                        <td>{{ task.formatted_assigned_date }}</td>
+                        <td>{{ task.formatted_due_date }}</td>
+                        <td>
+                            <span class="{{ task.priority | lower }}-priority">
+                                {{ task.priority }}
+                            </span>
+                        </td>
+
+                        <td><span class="status-{{ task.status | lower | replace(' ', '-') }}">{{ task.status }}</span></td>
+                        <td>
+                            <form method="POST" action="{{ url_for('update_status', task_id=task.id) }}">
+                                <select name="status" onchange="this.form.submit()">
+                                    {% set status_options = ['Pending', 'In Progress', 'Completed'] %}
+                                    {% for status in status_options %}
+                                        <option value="{{ status }}" {% if task.status == status %}selected{% endif %}>
+                                            {{ status }}
+                                        </option>
+                                    {% endfor %}
+                                </select>
+                            </form>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td colspan="7" class="task-description">**Description:** {{ task.description }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        {% else %}
+            <p>You currently have no tasks assigned to you.</p>
+        {% endif %}
+    </div>
+</body>
+</html>
